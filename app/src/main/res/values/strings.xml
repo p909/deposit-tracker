@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Общее -->
+    <string name="app_name">Мои вклады</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_ok">ОК</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_edit">Редактировать</string>
+    <string name="action_back">Назад</string>
+    <string name="action_add_deposit">Добавить счёт</string>
+    <string name="action_close">Закрыть</string>
+    <string name="menu_more">Ещё</string>
+    <string name="status_active">Открыт</string>
+    <string name="status_closed">Закрыт</string>
+    <string name="no_term">Бессрочный</string>
+
+    <!-- Типы счетов и группировка списка -->
+    <string name="account_type_deposit">Вклад</string>
+    <string name="account_type_checking">Текущий</string>
+    <string name="account_type_savings">Накопительный</string>
+    <string name="account_type_broker">Брокерский</string>
+    <string name="group_checking">Текущие счета</string>
+    <string name="group_savings">Накопительные счета</string>
+    <string name="group_deposit">Вклады</string>
+    <string name="group_broker">Брокерские счета</string>
+    <string name="interest_base_daily">На ежедневный остаток</string>
+    <string name="interest_base_min_monthly">На минимальный остаток за месяц</string>
+    <string name="rate_changes_title">Изменения ставки</string>
+    <string name="rate_change_add">Добавить изменение</string>
+    <string name="rate_change_remove">Убрать</string>
+    <string name="rate_change_date">Дата смены ставки</string>
+    <string name="rate_change_notify">Дата уведомления (необязательно)</string>
+    <string name="rate_change_rate">Новая ставка, %</string>
+    <string name="rate_change_from">С %1$s</string>
+    <string name="rate_change_notified">уведомление %1$s</string>
+    <string name="savings_current_rate">Текущая ставка</string>
+    <string name="summary_total_rub">Общая сумма (по курсу)</string>
+    <string name="summary_expected_rub">Ожидаемые проценты (по курсу)</string>
+
+    <!-- Список вкладов -->
+    <string name="summary_title">Открытые счета — %1$d</string>
+    <string name="summary_invested">Вложено</string>
+    <string name="summary_accrued">Начислено на сегодня</string>
+    <string name="summary_expected_interest">Процентов за весь срок</string>
+    <string name="summary_tax">НДФЛ (оценка)</string>
+    <string name="summary_net">Итого после налога</string>
+    <string name="summary_tax_hint">Нажмите на сводку, чтобы увидеть расчёт налога по годам</string>
+    <string name="summary_tax_fx_hint">Нажмите на сводку для расчёта налога. НДФЛ оценивается только по рублёвым вкладам; по валютным налог не считается.</string>
+
+    <!-- Прогноз прироста капитала -->
+    <string name="forecast_screen_title">Прогноз прироста капитала</string>
+    <string name="forecast_button_subtitle">Начисления по месяцам и капитал во времени</string>
+    <string name="forecast_subtitle">Начисления по открытым счетам в валюте «%1$s» до %2$s. Без вычета НДФЛ.</string>
+    <string name="forecast_capital_after">Капитал после выплаты: %1$s</string>
+    <string name="forecast_gain">Прирост к концу срока</string>
+    <string name="forecast_period_gain">Прирост за выбранный период</string>
+    <string name="forecast_period_3">3 мес.</string>
+    <string name="forecast_period_6">6 мес.</string>
+    <string name="forecast_period_year">Год</string>
+    <string name="forecast_period_2y">2 года</string>
+    <string name="forecast_empty_period">В выбранном периоде начислений нет — увеличьте период.</string>
+    <string name="forecast_empty">Нет открытых вкладов с будущей датой окончания.</string>
+    <string name="forecast_capital_title">Капитал во времени</string>
+    <string name="forecast_capital_subtitle">Все открытые счета в рублях: тела плюс начисленные проценты, валютные — по курсу из настроек.</string>
+    <string name="forecast_capital_description">Линия капитала во времени: %1$s на %2$s, %3$s к %4$s. Пунктир — вложенная сумма, вертикальный пунктир — Новый год.</string>
+    <string name="forecast_note">Столбец — начисление процентов в этот день по всем открытым счетам выбранной валюты, высота — сумма начисления. Вертикальным пунктиром отмечен Новый год. НДФЛ не вычтен — его оценка показана в сводке. Накопительные счета начисляются каждый месяц по ставке, действующей на дату начисления.</string>
+    <string name="forecast_description">Столбчатая диаграмма начислений по открытым вкладам: с %1$s по %2$s, всего %3$d. Ближайшее — %4$s, %5$s. Крупнейшее — %6$s, %7$s. Вертикальным пунктиром отмечен Новый год.</string>
+
+    <!-- Валюты -->
+    <string name="field_currency">Валюта</string>
+    <string name="field_account_type">Тип счёта</string>
+    <string name="field_interest_base">Проценты начисляются</string>
+    <string name="preview_monthly_interest">Начисление за месяц</string>
+    <string name="preview_accrued_total">Начислено на сегодня</string>
+    <string name="currency_rub">Рубли</string>
+    <string name="currency_usd">Доллары США</string>
+    <string name="currency_cny">Юани</string>
+    <string name="currency_eur">Евро</string>
+    <string name="currency_fx_tax_note">НДФЛ по валютным вкладам не оценивается: эквивалент процентов в рублях зависит от курса.</string>
+    <string name="notifications_prompt_title">Напоминания отключены</string>
+    <string name="notifications_prompt_text">Разрешите уведомления, чтобы узнать о закрытии вклада за 7, 3 и 1 день.</string>
+    <string name="notifications_prompt_action">Включить</string>
+    <string name="empty_title">Пока нет счетов</string>
+    <string name="empty_text">Добавьте счёт — вклад, накопительный, текущий или брокерский — чтобы следить за деньгами, процентами и налогом.</string>
+    <string name="card_amount">Сумма</string>
+    <string name="card_rate">Ставка</string>
+    <string name="card_interest">Проценты</string>
+    <string name="card_ends_in">Заканчивается через %1$s</string>
+    <string name="card_ends_tomorrow">Заканчивается завтра</string>
+    <string name="card_ends_today">Заканчивается сегодня</string>
+    <string name="card_overdue">Срок истёк %1$s назад</string>
+    <string name="card_closed_on">Закрыт %1$s</string>
+    <string name="card_elapsed">Прошло %1$d%% срока</string>
+
+    <!-- Форма вклада -->
+    <string name="form_title_new">Новый счёт</string>
+    <string name="form_title_edit">Редактирование счёта</string>
+    <string name="field_name">Название</string>
+    <string name="field_bank">Банк</string>
+    <string name="field_amount">Сумма вклада</string>
+    <string name="field_rate">Ставка, % годовых</string>
+    <string name="field_start_date">Дата открытия</string>
+    <string name="field_term">Срок</string>
+    <string name="field_capitalization">Капитализация процентов</string>
+    <string name="field_notes">Заметки</string>
+    <string name="error_required">Заполните поле</string>
+    <string name="error_amount">Введите сумму больше нуля</string>
+    <string name="error_rate">Введите ставку больше нуля</string>
+    <string name="error_term">Введите целое число больше нуля</string>
+    <string name="preview_title">Расчёт</string>
+    <string name="preview_fill_hint">Заполните сумму, ставку и срок, чтобы увидеть расчёт.</string>
+    <string name="preview_end_date">Дата окончания</string>
+    <string name="preview_term">Длительность</string>
+    <string name="preview_interest">Проценты за срок</string>
+    <string name="preview_payout">К получению в конце срока</string>
+    <string name="preview_effective_rate">Эффективная ставка</string>
+    <string name="preview_hint">Расчёт по номинальной ставке без учёта пополнений и снятий.</string>
+
+    <string name="capitalization_monthly">Ежемесячная капитализация</string>
+    <string name="capitalization_quarterly">Ежеквартальная капитализация</string>
+    <string name="capitalization_yearly">Ежегодная капитализация</string>
+    <string name="capitalization_none_monthly">Без капитализации, выплата каждый месяц</string>
+    <string name="capitalization_none_end">Без капитализации, выплата в конце срока</string>
+    <string name="capitalization_short_monthly">Ежемесячная капитализация</string>
+    <string name="capitalization_short_quarterly">Ежеквартальная капитализация</string>
+    <string name="capitalization_short_yearly">Ежегодная капитализация</string>
+    <string name="capitalization_short_none_monthly">Без капитализации, выплата каждый месяц</string>
+    <string name="capitalization_short_none_end">Без капитализации, выплата в конце срока</string>
+    <string name="term_unit_days">дн.</string>
+    <string name="term_unit_months">мес.</string>
+
+    <!-- Вклад -->
+    <string name="detail_parameters">Параметры вклада</string>
+    <string name="detail_bank">Банк</string>
+    <string name="detail_amount">Сумма вклада</string>
+    <string name="detail_rate">Ставка</string>
+    <string name="detail_capitalization">Капитализация</string>
+    <string name="detail_start_date">Дата открытия</string>
+    <string name="detail_term">Срок</string>
+    <string name="detail_term_value">%1$d %2$s (%3$s)</string>
+    <string name="detail_end_date">Дата окончания</string>
+    <string name="detail_closed_date">Дата закрытия</string>
+    <string name="detail_calculation">Расчёт</string>
+    <string name="detail_interest_total">Проценты за срок</string>
+    <string name="detail_payout">К получению</string>
+    <string name="detail_balance_today">На вкладе сейчас</string>
+    <string name="detail_accrued">Начислено на сегодня</string>
+    <string name="detail_effective_rate">Эффективная ставка</string>
+    <string name="detail_tax">НДФЛ (оценка)</string>
+    <string name="detail_net">После налога</string>
+    <string name="detail_tax_by_years">Налог по годам</string>
+    <string name="detail_notes">Заметки</string>
+    <string name="detail_open_schedule">График начислений</string>
+    <string name="detail_close_deposit">Закрыть вклад</string>
+    <string name="detail_reopen_deposit">Вернуть в открытые</string>
+    <string name="detail_closed_hint">Вклад закрыт %1$s. Проценты рассчитаны до даты закрытия.</string>
+    <string name="detail_not_found">Вклад не найден или удалён.</string>
+    <string name="detail_delete_title">Удалить вклад?</string>
+    <string name="detail_delete_text">Вклад «%1$s» будет удалён без возможности восстановления.</string>
+    <string name="detail_close_title">Закрыть вклад</string>
+    <string name="detail_close_text">Укажите дату закрытия. Проценты будут рассчитаны до этой даты по текущей ставке вклада.</string>
+
+    <!-- График начислений -->
+    <string name="schedule_title">График начислений</string>
+    <string name="schedule_period">%1$s – %2$s</string>
+    <string name="schedule_accrual">%1$s дн.</string>
+    <string name="schedule_balance">Остаток: %1$s</string>
+    <string name="schedule_summary">Всего начислений: %1$d</string>
+    <string name="schedule_closed_note">Вклад закрыт — график показан до даты закрытия.</string>
+
+    <!-- Налоги -->
+    <string name="tax_title">Налоги</string>
+    <string name="tax_explanation_title">Как считается налог</string>
+    <string name="tax_explanation_text">НДФЛ платится с процентов по вкладам за календарный год, которые превышают необлагаемый лимит: 1 000 000 ₽ × максимальная ключевая ставка ЦБ на 1-е число месяцев этого года. Лимит общий для всех ваших вкладов во всех банках. Банк налог не удерживает — уведомление присылает налоговая. Проценты будущих периодов включены как прогноз.</string>
+    <string name="tax_year_title">%1$d год</string>
+    <string name="tax_interest">Проценты за год</string>
+    <string name="tax_key_rate">Ключевая ставка</string>
+    <string name="tax_exempt_limit">Необлагаемый лимит</string>
+    <string name="tax_taxable">Налоговая база</string>
+    <string name="tax_amount">НДФЛ (%1$s)</string>
+    <string name="tax_total_title">Итого</string>
+    <string name="tax_total_interest">Проценты за все годы</string>
+    <string name="tax_total_tax">НДФЛ к уплате</string>
+    <string name="tax_total_net">После налога</string>
+    <string name="tax_no_data">Налог появится, когда вы добавите вклады.</string>
+    <string name="tax_edit_rate_title">Ключевая ставка за %1$d год</string>
+    <string name="tax_edit_rate_text">Максимальная ключевая ставка ЦБ на 1-е число месяца в этом году.</string>
+    <string name="tax_rate_source_preset">предустановка</string>
+    <string name="tax_rate_source_custom">задано вами</string>
+    <string name="tax_rate_source_settings">из настроек</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_reminders">Напоминания о закрытии вкладов</string>
+    <string name="settings_reminder_7">За 7 дней</string>
+    <string name="settings_reminder_3">За 3 дня</string>
+    <string name="settings_reminder_1">За 1 день</string>
+    <string name="settings_reminder_0">В день окончания</string>
+    <string name="settings_reminder_time">Сроки вкладов проверяются каждый день в %1$d:00. Настройте тайминги батареи, чтобы напоминания приходили вовремя.</string>
+    <string name="settings_allow_notifications">Разрешить уведомления</string>
+    <string name="settings_notifications_blocked">Уведомления отключены в системе — напоминания не будут приходить.</string>
+    <string name="settings_test_notification">Отправить тестовое уведомление</string>
+    <string name="settings_tax">Налоги</string>
+    <string name="settings_tax_rate">Ставка НДФЛ, %</string>
+    <string name="settings_default_key_rate">Ключевая ставка по умолчанию, %</string>
+    <string name="settings_default_key_rate_hint">Для лет, у которых ставка не задана на экране налогов.</string>
+    <string name="settings_fx_title">Курс валют</string>
+    <string name="settings_fx_fetch">Обновить по ЦБ РФ</string>
+    <string name="settings_fx_fetching">Обновляю…</string>
+    <string name="settings_fx_updated">Котировки ЦБ от %1$s</string>
+    <string name="settings_fx_updated_today">Котировки ЦБ на сегодня</string>
+    <string name="settings_fx_error">Не удалось получить курсы: проверьте интернет</string>
+    <string name="settings_fx_manual_hint">Курсы заданы вручную</string>
+    <string name="settings_fx_hint">Валютные счета пересчитываются в рубли по этим курсам для общей суммы.</string>
+    <string name="settings_fx_usd">Доллар, ₽ за $1</string>
+    <string name="settings_fx_cny">Юань, ₽ за ¥1</string>
+    <string name="settings_fx_eur">Евро, ₽ за €1</string>
+    <string name="settings_apply">Применить</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Версия %1$s</string>
+
+    <!-- Экспорт -->
+    <string name="export_action">Экспорт</string>
+    <string name="export_dialog_title">Что выгрузить?</string>
+    <string name="export_save_header">Сохранить</string>
+    <string name="export_share_header">Отправить</string>
+    <string name="export_share_desc">Через системное меню «Поделиться» — мессенджер, почта, облако.</string>
+    <string name="export_deposits">Сводка по вкладам (CSV)</string>
+    <string name="export_deposits_desc">Параметры вкладов, проценты, налог и заметки.</string>
+    <string name="export_accruals">График начислений (CSV)</string>
+    <string name="export_accruals_desc">Все начисления по датам — для сверки с банком.</string>
+    <string name="export_json">Все данные (JSON)</string>
+    <string name="export_json_desc">Вклады с графиком начислений, итоги и налоги одним файлом — для программ и скриптов.</string>
+    <string name="export_saved">Файл %1$s сохранён</string>
+    <string name="export_failed">Не удалось сохранить файл</string>
+
+    <!-- Импорт -->
+    <string name="import_action">Импорт из файла (JSON)</string>
+    <string name="import_confirm_title">Заменить данные из файла?</string>
+    <string name="import_confirm_text">Вкладов в файле: %1$d. Ключевые ставки за годы: %2$s. Текущие вклады и ставки будут удалены и заменены данными из файла.</string>
+    <string name="import_confirm_action">Заменить</string>
+    <string name="import_done">Данные заменены: вкладов %1$d</string>
+    <string name="import_failed">Не удалось импортировать данные: %1$s</string>
+    <string name="import_failed_read">Не удалось прочитать файл</string>
+    <string name="import_error_unknown">неизвестная ошибка</string>
+
+    <!-- Уведомления -->
+    <string name="notification_channel_name">Напоминания о вкладах</string>
+    <string name="notification_channel_description">Закрытие вкладов: за 7, 3 и 1 день до окончания срока</string>
+    <string name="notification_title_days_left">Вклад «%1$s» закрывается через %2$s</string>
+    <string name="notification_title_tomorrow">Вклад «%1$s» закрывается завтра</string>
+    <string name="notification_title_expired">Срок вклада «%1$s» истёк</string>
+    <string name="notification_text_ends_on">Дата окончания: %1$s</string>
+    <string name="notification_text_payout">К получению: %1$s</string>
+    <string name="notification_text_expired">Обратитесь в банк, чтобы забрать вклад или продлить его.</string>
+    <string name="notification_test_title">Тестовое уведомление</string>
+    <string name="notification_test_text">Напоминания о вкладах работают.</string>
+    <string name="notification_rate_title">Ставка по «%1$s» меняется</string>
+    <string name="notification_rate_text">С %1$s ставка по накопительному счёту — %2$s.</string>
+</resources>

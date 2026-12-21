@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Фон экранов до отрисовки интерфейса. -->
+    <color name="background_light">#F7FBF2</color>
+    <color name="background_dark">#101510</color>
+    <color name="ic_launcher_background">#146C2E</color>
+</resources>
