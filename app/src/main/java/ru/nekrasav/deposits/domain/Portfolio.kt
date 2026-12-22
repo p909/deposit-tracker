@@ -3,6 +3,7 @@ package ru.nekrasav.deposits.domain
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
+import ru.nekrasav.deposits.domain.model.AccountType
 import ru.nekrasav.deposits.domain.model.Currency
 import ru.nekrasav.deposits.domain.model.Deposit
 
@@ -50,6 +51,12 @@ data class Portfolio(
     /** Ожидаемые проценты за весь срок по открытым счетам в заданной валюте. */
     fun activeInterestOf(currency: Currency): Long =
         activeItemsOf(currency).sumOf { it.totalInterestMinor }
+
+    /** Сумма открытых счетов заданного типа в рублях: валютные пересчитаны по курсу из настроек. */
+    fun activeAmountOfAccountType(type: AccountType): Long =
+        activeItems
+            .filter { it.deposit.accountType == type }
+            .sumOf { FxConversion.toRub(it.deposit.amountMinor, it.deposit.currency, fxRates) }
 
     /** Общая сумма открытых счетов в рублях: валютные пересчитаны по курсу из настроек. */
     val totalRubMinor: Long

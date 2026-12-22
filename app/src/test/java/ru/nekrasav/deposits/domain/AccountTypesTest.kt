@@ -177,6 +177,32 @@ class AccountTypesTest {
     }
 
     @Test
+    fun `суммы по типам счетов складываются в рублях по курсу и только по открытым`() {
+        val rates = mapOf(Currency.RUB to 1.0, Currency.USD to 90.0, Currency.CNY to 12.5, Currency.EUR to 100.0)
+        val portfolio = PortfolioCalculator.build(
+            deposits = listOf(
+                deposit("Вклад рублёвый", 300_000_00L, today),
+                deposit("Накопительный долларовый", 150_000L, today, type = AccountType.SAVINGS, currency = Currency.USD),
+                deposit("Текущий", 50_000_00L, today, type = AccountType.CHECKING),
+                deposit("Закрытый вклад", 700_000_00L, today, type = AccountType.DEPOSIT).copy(closedDate = today),
+            ),
+            today = today,
+            taxRatePercent = 13.0,
+            keyRateByYear = emptyMap(),
+            defaultKeyRatePercent = 16.0,
+            fxRates = rates,
+        )
+
+        // 300 000 ₽.
+        assertEquals(300_000_00L, portfolio.activeAmountOfAccountType(AccountType.DEPOSIT))
+        // $1500 × 90 = 135 000 ₽.
+        assertEquals(13_500_000L, portfolio.activeAmountOfAccountType(AccountType.SAVINGS))
+        assertEquals(50_000_00L, portfolio.activeAmountOfAccountType(AccountType.CHECKING))
+        // Закрытые счета в сводку не входят.
+        assertEquals(0L, portfolio.activeAmountOfAccountType(AccountType.BROKER))
+    }
+
+    @Test
     fun `конвертер истории ставок делает полный цикл`() {
         val converter = Converters()
         val changes = listOf(

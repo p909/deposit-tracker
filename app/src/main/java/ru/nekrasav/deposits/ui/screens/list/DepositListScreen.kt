@@ -451,6 +451,13 @@ private fun SummaryCard(portfolio: Portfolio, onClick: () -> Unit) {
             value = Formatters.moneySigned(portfolio.expectedInterestRubMinor),
             valueColor = MaterialTheme.colorScheme.primary,
         )
+        // Разбивка общей суммы по типам счетов — тоже в рублях по курсу; порядок как у групп в списке.
+        AccountType.entries
+            .map { type -> type to portfolio.activeAmountOfAccountType(type) }
+            .filter { (_, amount) -> amount > 0 }
+            .forEach { (type, amount) ->
+                InfoRow(type.groupTitle(), Formatters.moneyRounded(amount, Currency.RUB))
+            }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         portfolio.activeCurrencies.forEach { currency ->
             val items = portfolio.activeItemsOf(currency)

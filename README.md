@@ -60,6 +60,8 @@ Release-сборка (`./gradlew :app:assembleRelease`) подписываетс
 `DEPOSITS_KEYSTORE_PATH`, `DEPOSITS_KEYSTORE_PASSWORD`, `DEPOSITS_KEY_ALIAS` и `DEPOSITS_KEY_PASSWORD`
 (если последняя не задана, используется пароль хранилища). Без них release APK остаётся неподписанным.
 
+Релизный APK называется по проекту и версии: `app/build/outputs/apk/release/deposit-tracker-<версия>.apk`.
+
 ## Правила расчёта
 
 **Проценты.** За каждый период: `сумма × ставка × дни / (100 × число дней в году)`, где 366 дней

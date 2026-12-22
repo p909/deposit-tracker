@@ -24,8 +24,8 @@ android {
         // Минимальная версия — Android 14: проверки версии системы в коде не нужны.
         minSdk = 34
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "1.8"
     }
 
     signingConfigs {
@@ -45,6 +45,17 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    // Релизный APK называется по проекту и версии: deposit-tracker-1.8.apk.
+    androidComponents {
+        onVariants { variant ->
+            if (variant.buildType == "release") {
+                variant.outputs.forEach { output ->
+                    output.outputFileName.set("deposit-tracker-${output.versionName.get()}.apk")
+                }
+            }
         }
     }
 
