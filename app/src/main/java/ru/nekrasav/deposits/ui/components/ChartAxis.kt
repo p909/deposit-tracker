@@ -36,6 +36,36 @@ internal fun niceTicks(maxMinor: Long): List<Long> {
 }
 
 /**
+ * Ровные деления оси суммы между нижней границей [minMinor] и верхом [topMinor]:
+ * тот же шаг 1-2-2,5-5-10 × 10^n, но без нулевого старта — для графиков,
+ * у которых линия далеко от нуля и масштаб от нуля делает прирост нечитаемым.
+ * Первое деление — первый шаг не ниже нижней границы, последнее накрывает верх.
+ */
+internal fun niceTicksBetween(minMinor: Long, topMinor: Long): List<Long> {
+    val low = minOf(minMinor, topMinor)
+    val top = maxOf(topMinor, low + 1L)
+    val rough = (top - low) / 4.0
+    val magnitude = 10.0.pow(floor(log10(rough)))
+    val nice = when (val normalized = rough / magnitude) {
+        in 0.0..1.0 -> 1.0
+        in 0.0..2.0 -> 2.0
+        in 0.0..2.5 -> 2.5
+        in 0.0..5.0 -> 5.0
+        else -> 10.0
+    }
+    val step = (nice * magnitude).roundToLong().coerceAtLeast(1L)
+    val first = ceil(low.toDouble() / step).toLong() * step
+    val last = ceil(top.toDouble() / step).toLong() * step
+    return buildList {
+        var value = first
+        while (value <= last) {
+            add(value)
+            value += step
+        }
+    }
+}
+
+/**
  * Номера столбцов, под которыми помещаются подписи: соседние подписи не накладываются
  * (между [rights] предыдущей и [lefts] следующей не меньше [minGap]). Первая и последняя
  * остаются всегда — если последней тесно с предыдущей, уступает предыдущая.

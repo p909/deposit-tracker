@@ -430,7 +430,6 @@ private fun rememberCsvLabels(): CsvLabels {
 @Composable
 private fun SummaryCard(portfolio: Portfolio, onClick: () -> Unit) {
     // НДФЛ считается только по рублёвым вкладам: валютные проценты в рубль не переводятся.
-    val rubItems = portfolio.activeItemsOf(Currency.RUB)
     val tax = portfolio.taxReport.totalTaxMinor
     val fxItems = portfolio.activeItems.filter { it.deposit.currency != Currency.RUB }
     SectionCard(onClick = onClick) {
@@ -462,8 +461,11 @@ private fun SummaryCard(portfolio: Portfolio, onClick: () -> Unit) {
         portfolio.activeCurrencies.forEach { currency ->
             val items = portfolio.activeItemsOf(currency)
             val invested = items.sumOf { it.deposit.amountMinor }
-            val interest = items.sumOf { it.totalInterestMinor }
             InfoRow(stringResource(R.string.summary_invested), Formatters.moneyRounded(invested, currency))
+            // Начисления и проценты показываются только в рублёвом блоке: валютные не попадают
+            // ни в НДФЛ, ни в «итого», и в рубль приложение их не переводит.
+            if (currency != Currency.RUB) return@forEach
+            val interest = items.sumOf { it.totalInterestMinor }
             InfoRow(
                 label = stringResource(R.string.summary_accrued),
                 value = Formatters.moneySigned(items.sumOf { it.accruedToDateMinor }, currency),
@@ -474,19 +476,17 @@ private fun SummaryCard(portfolio: Portfolio, onClick: () -> Unit) {
                 value = Formatters.moneySigned(interest, currency),
                 valueColor = MaterialTheme.colorScheme.primary,
             )
-            if (currency == Currency.RUB && rubItems.isNotEmpty()) {
-                InfoRow(
-                    label = stringResource(R.string.summary_tax),
-                    value = Formatters.moneySigned(-tax),
-                    valueColor = MaterialTheme.colorScheme.error,
-                )
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                InfoRow(
-                    label = stringResource(R.string.summary_net),
-                    value = Formatters.moneyRounded(invested + interest - tax, currency),
-                    valueColor = MaterialTheme.colorScheme.primary,
-                )
-            }
+            InfoRow(
+                label = stringResource(R.string.summary_tax),
+                value = Formatters.moneySigned(-tax),
+                valueColor = MaterialTheme.colorScheme.error,
+            )
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            InfoRow(
+                label = stringResource(R.string.summary_net),
+                value = Formatters.moneyRounded(invested + interest - tax, currency),
+                valueColor = MaterialTheme.colorScheme.primary,
+            )
         }
         Spacer(Modifier.height(4.dp))
         if (fxItems.isNotEmpty()) {

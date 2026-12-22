@@ -32,6 +32,36 @@ class ChartAxisTest {
     }
 
     @Test
+    fun `нижняя граница оси — на десять процентов ниже старта, но не выше вложенной`() {
+        // Старт 1 100 000 ₽ при вложенном 1 000 000 ₽: 90 % старта ниже пунктира вложенного.
+        assertEquals(990_000_00L, capitalAxisMinMinor(1_100_000_00L, 1_000_000_00L))
+        // Проценты на старте уже больше 10 %: ось от вложенной суммы, иначе пунктир уйдёт под график.
+        assertEquals(1_000_000_00L, capitalAxisMinMinor(1_200_000_00L, 1_000_000_00L))
+    }
+
+    @Test
+    fun `деления оси между границами не опускаются ниже нижней и накрывают верх`() {
+        // Диапазон 450–500 тыс. ₽: шаг 20 тыс., первое деление — 460 тыс.
+        assertEquals(
+            listOf(46_000_000L, 48_000_000L, 50_000_000L),
+            niceTicksBetween(45_000_000L, 50_000_000L),
+        )
+        // Нижняя граница 0 — ось совпадает с осью от нуля.
+        for (max in listOf(0L, 1L, 99L, 10_001L, 2_047_945L, 479_331_423L, 5_000_000_000L)) {
+            assertEquals("max=$max", niceTicks(max), niceTicksBetween(0L, max))
+        }
+        for (pair in listOf(90L to 100L, 9_500L to 10_000L, 45_000_000L to 50_000_000L, 1L to 479_331_423L)) {
+            val (low, top) = pair
+            val ticks = niceTicksBetween(low, top)
+            assertTrue("$pair: деления не ниже границы ($ticks)", ticks.all { it >= low })
+            assertTrue("$pair: деления накрывают верх ($ticks)", ticks.last() >= top)
+            assertTrue("$pair: не больше шести линий ($ticks)", ticks.size in 2..6)
+            assertEquals("$pair: без повторов", ticks.distinct(), ticks)
+            assertTrue("$pair: ровный шаг ($ticks)", ticks.zipWithNext().all { (a, b) -> b > a })
+        }
+    }
+
+    @Test
     fun `если подписи помещаются — показаны все`() {
         val lefts = floatArrayOf(0f, 50f, 100f)
         val rights = floatArrayOf(40f, 90f, 140f)

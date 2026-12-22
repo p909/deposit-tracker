@@ -24,8 +24,8 @@ android {
         // Минимальная версия — Android 14: проверки версии системы в коде не нужны.
         minSdk = 34
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
     }
 
     signingConfigs {

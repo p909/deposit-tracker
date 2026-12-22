@@ -96,15 +96,25 @@ private class LinePlot(
     val top: Float,
     val width: Float,
     val height: Float,
+    /** Нижняя граница оси: не деление, а нижний край графика. */
+    val axisMin: Double,
     val yTicks: List<Long>,
     val yLabels: List<TextLayoutResult>,
     val xLabels: List<Pair<Int, TextLayoutResult>>, // индекс точки — подпись
 ) {
     val right: Float get() = left + width
     val bottom: Float get() = top + height
-    val yMin: Double get() = yTicks.first().toDouble()
+    val yMin: Double get() = axisMin
     val yMax: Double get() = yTicks.last().toDouble()
 }
+
+/**
+ * Нижняя граница оси капитала: на 10 % ниже суммы на начало периода, но не выше
+ * вложенной суммы — пунктир вложенного и заливка прироста от него должны
+ * оставаться внутри графика.
+ */
+internal fun capitalAxisMinMinor(startMinor: Long, investedMinor: Long): Long =
+    (startMinor * 0.9).toLong().coerceAtMost(investedMinor)
 
 private fun buildLinePlot(
     size: IntSize,
@@ -116,7 +126,9 @@ private fun buildLinePlot(
     labelStyle: TextStyle,
 ): LinePlot? {
     val max = (valuesMinor.maxOrNull() ?: 0L).coerceAtLeast(investedMinor)
-    val yTicks = niceTicks(max)
+    val start = valuesMinor.firstOrNull() ?: return null
+    val axisMin = capitalAxisMinMinor(start, investedMinor)
+    val yTicks = niceTicksBetween(axisMin, max)
     val yLabels = yTicks.map { textMeasurer.measure(Formatters.compactMoney(it), labelStyle) }
     val labelHeight = yLabels.first().size.height
     val left = yLabels.maxOf { it.size.width } + with(density) { 10.dp.roundToPx() }
@@ -142,6 +154,7 @@ private fun buildLinePlot(
         top = top.toFloat(),
         width = width.toFloat(),
         height = height.toFloat(),
+        axisMin = axisMin.toDouble(),
         yTicks = yTicks,
         yLabels = yLabels,
         xLabels = xLabels,
