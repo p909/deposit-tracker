@@ -601,6 +601,15 @@ private val groupOrder = listOf(AccountType.CHECKING, AccountType.SAVINGS, Accou
 private fun accountGroups(portfolio: Portfolio): List<Pair<AccountType, List<DepositProjection>>> =
     groupOrder.map { type -> type to portfolio.items.filter { it.deposit.accountType == type } }
         .filter { (_, items) -> items.isNotEmpty() }
+        .map { (type, items) -> type to sortedForGroupList(items) }
+
+/**
+ * Порядок счетов внутри группы: открытые в порядке базы (по ближайшему окончанию),
+ * затем закрытые по дате закрытия — раньше закрыт выше.
+ */
+internal fun sortedForGroupList(items: List<DepositProjection>): List<DepositProjection> =
+    items.filterNot { it.deposit.isClosed } +
+        items.filter { it.deposit.isClosed }.sortedBy { it.deposit.closedDate }
 
 @Composable
 private fun GroupHeader(title: String) {
