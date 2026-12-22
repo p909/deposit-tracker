@@ -243,11 +243,17 @@ private fun ForecastContent(
 }
 
 /**
- * Кумулятивный капитал портфеля в рублях по месяцам до горизонта: тела всех
- * открытых счетов плюс начисленные к каждой дате проценты, валютные — по курсу.
+ * Кумулятивный капитал портфеля в рублях по месяцам до горизонта. Начальная точка —
+ * «Общая сумма (по курсу)» с главного экрана: тела открытых счетов по курсу из настроек,
+ * без уже начисленных процентов. Дальше капитал растёт только на проценты по графику
+ * выплат каждой валюты — тому же, что на диаграмме начислений выше.
  */
 private fun capitalOverTime(portfolio: Portfolio, today: LocalDate, horizon: LocalDate): List<Pair<LocalDate, Long>> {
     val active = portfolio.activeItems
+    val start = portfolio.totalRubMinor
+    val forecasts = portfolio.activeCurrencies.mapNotNull { currency ->
+        CapitalForecaster.build(active, today, currency, horizon)?.let { forecast -> currency to forecast }
+    }
     val dates = mutableListOf<LocalDate>()
     var date = today
     while (!date.isAfter(horizon)) {
@@ -256,14 +262,13 @@ private fun capitalOverTime(portfolio: Portfolio, today: LocalDate, horizon: Loc
     }
     if (dates.last() != horizon) dates += horizon
     return dates.map { pointDate ->
-        val capital = active.sumOf { item ->
-            FxConversion.toRub(
-                CapitalForecaster.valueOn(item, pointDate),
-                item.deposit.currency,
-                portfolio.fxRates,
-            )
+        val interest = forecasts.sumOf { (currency, forecast) ->
+            val paid = forecast.points
+                .takeWhile { !it.date.isAfter(pointDate) }
+                .sumOf { it.interestMinor }
+            FxConversion.toRub(paid, currency, portfolio.fxRates)
         }
-        pointDate to capital
+        pointDate to start + interest
     }
 }
 
