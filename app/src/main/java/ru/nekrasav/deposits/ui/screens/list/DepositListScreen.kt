@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,6 +22,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Share
@@ -48,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -161,6 +165,11 @@ fun DepositListScreen(
 
     // Импорт: сначала файл разбирается целиком, потом пользователю показывается, что будет заменено.
     var pendingImport by remember { mutableStateOf<ImportedData?>(null) }
+
+    // Свёрнутые группы: имена типов счетов. Set не кладётся в Bundle напрямую — через сохранитель.
+    var collapsedGroupTypes by rememberSaveable(
+        stateSaver = Saver<Set<String>, List<String>>(save = { ArrayList(it) }, restore = { it.toSet() }),
+    ) { mutableStateOf(emptySet<String>()) }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
@@ -394,13 +403,29 @@ fun DepositListScreen(
                 }
                 // Группировка по типам: текущий — накопительный — вклад — брокер.
                 accountGroups(portfolio).forEach { (type, items) ->
-                    item(key = "header-$type") { GroupHeader(type.groupTitle()) }
-                    items(items, key = { "account-${it.deposit.id}" }) { item ->
-                        AccountCard(
-                            item = item,
-                            today = portfolio.today,
-                            onClick = { onOpenDeposit(item.deposit.id) },
+                    val collapsed = type.name in collapsedGroupTypes
+                    item(key = "header-$type") {
+                        GroupHeader(
+                            title = type.groupTitle(),
+                            totalMinor = portfolio.activeAmountOfAccountType(type),
+                            collapsed = collapsed,
+                            onToggle = {
+                                collapsedGroupTypes = if (collapsed) {
+                                    collapsedGroupTypes - type.name
+                                } else {
+                                    collapsedGroupTypes + type.name
+                                }
+                            },
                         )
+                    }
+                    if (!collapsed) {
+                        items(items, key = { "account-${it.deposit.id}" }) { item ->
+                            AccountCard(
+                                item = item,
+                                today = portfolio.today,
+                                onClick = { onOpenDeposit(item.deposit.id) },
+                            )
+                        }
                     }
                 }
             }
@@ -611,15 +636,47 @@ internal fun sortedForGroupList(items: List<DepositProjection>): List<DepositPro
     items.filterNot { it.deposit.isClosed } +
         items.filter { it.deposit.isClosed }.sortedBy { it.deposit.closedDate }
 
+/**
+ * Заголовок группы: тап сворачивает и разворачивает список счетов. Справа — общая
+ * сумма открытых счетов группы в рублях по курсу (закрытые в суммах не участвуют),
+ * и стрелка состояния.
+ */
 @Composable
-private fun GroupHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp),
-    )
+private fun GroupHeader(
+    title: String,
+    totalMinor: Long,
+    collapsed: Boolean,
+    onToggle: () -> Unit,
+) {
+    val toggleLabel = stringResource(if (collapsed) R.string.group_expand else R.string.group_collapse)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 40.dp)
+            .clickable(onClickLabel = toggleLabel, onClick = onToggle)
+            .padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = Formatters.moneyRounded(totalMinor, Currency.RUB),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.size(6.dp))
+        Icon(
+            imageVector = if (collapsed) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

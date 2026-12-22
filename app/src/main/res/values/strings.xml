@@ -24,6 +24,8 @@
     <string name="group_savings">Накопительные счета</string>
     <string name="group_deposit">Вклады</string>
     <string name="group_broker">Брокерские счета</string>
+    <string name="group_collapse">Свернуть группу</string>
+    <string name="group_expand">Развернуть группу</string>
     <string name="interest_base_daily">На ежедневный остаток</string>
     <string name="interest_base_min_monthly">На минимальный остаток за месяц</string>
     <string name="rate_changes_title">Изменения ставки</string>
