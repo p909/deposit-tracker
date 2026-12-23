@@ -170,6 +170,12 @@ fun DepositListScreen(
     var collapsedGroupTypes by rememberSaveable(
         stateSaver = Saver<Set<String>, List<String>>(save = { ArrayList(it) }, restore = { it.toSet() }),
     ) { mutableStateOf(emptySet<String>()) }
+
+    // Фильтр счетов: все, открытые (по умолчанию) или закрытые. Enum не кладётся в Bundle — имя строкой.
+    var depositFilterName by rememberSaveable { mutableStateOf<String?>(null) }
+    val depositFilter = depositFilterName
+        ?.let { name -> DepositListFilter.entries.firstOrNull { it.name == name } }
+        ?: DepositListFilter.ACTIVE
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
@@ -401,8 +407,22 @@ fun DepositListScreen(
                         ForecastButton(onClick = onOpenForecast)
                     }
                 }
+                // Фильтр закрытых стоит только там, где они есть: без них выбор не меняет список.
+                if (portfolio.closedItems.isNotEmpty()) {
+                    item(key = "deposit-filter") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DepositListFilter.entries.forEach { option ->
+                                FilterChip(
+                                    selected = option == depositFilter,
+                                    onClick = { depositFilterName = option.name },
+                                    label = { Text(stringResource(option.labelRes)) },
+                                )
+                            }
+                        }
+                    }
+                }
                 // Группировка по типам: текущий — накопительный — вклад — брокер.
-                accountGroups(portfolio).forEach { (type, items) ->
+                accountGroups(portfolio, filter = depositFilter).forEach { (type, items) ->
                     val collapsed = type.name in collapsedGroupTypes
                     item(key = "header-$type") {
                         GroupHeader(
@@ -475,13 +495,6 @@ private fun SummaryCard(portfolio: Portfolio, onClick: () -> Unit) {
             value = Formatters.moneySigned(portfolio.expectedInterestRubMinor),
             valueColor = MaterialTheme.colorScheme.primary,
         )
-        // Разбивка общей суммы по типам счетов — тоже в рублях по курсу; порядок как у групп в списке.
-        AccountType.entries
-            .map { type -> type to portfolio.activeAmountOfAccountType(type) }
-            .filter { (_, amount) -> amount > 0 }
-            .forEach { (type, amount) ->
-                InfoRow(type.groupTitle(), Formatters.moneyRounded(amount, Currency.RUB))
-            }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         portfolio.activeCurrencies.forEach { currency ->
             val items = portfolio.activeItemsOf(currency)
@@ -623,10 +636,25 @@ private fun EmptyMessage(
 /** Порядок групп на экране: текущий — накопительный — вклад — брокер. */
 private val groupOrder = listOf(AccountType.CHECKING, AccountType.SAVINGS, AccountType.DEPOSIT, AccountType.BROKER)
 
-private fun accountGroups(portfolio: Portfolio): List<Pair<AccountType, List<DepositProjection>>> =
+/** Фильтр счетов в группах главного экрана: открытые (по умолчанию), закрытые или все сразу. */
+private enum class DepositListFilter(val labelRes: Int) {
+    ACTIVE(R.string.filter_active),
+    CLOSED(R.string.filter_closed),
+    ALL(R.string.filter_all),
+}
+
+private fun accountGroups(portfolio: Portfolio, filter: DepositListFilter): List<Pair<AccountType, List<DepositProjection>>> =
     groupOrder.map { type -> type to portfolio.items.filter { it.deposit.accountType == type } }
         .filter { (_, items) -> items.isNotEmpty() }
-        .map { (type, items) -> type to sortedForGroupList(items) }
+        .map { (type, items) ->
+            val visible = when (filter) {
+                DepositListFilter.ALL -> items
+                DepositListFilter.ACTIVE -> items.filterNot { it.deposit.isClosed }
+                DepositListFilter.CLOSED -> items.filter { it.deposit.isClosed }
+            }
+            type to sortedForGroupList(visible)
+        }
+        .filter { (_, items) -> items.isNotEmpty() }
 
 /**
  * Порядок счетов внутри группы: открытые в порядке базы (по ближайшему окончанию),

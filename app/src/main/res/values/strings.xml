@@ -26,6 +26,9 @@
     <string name="group_broker">Брокерские счета</string>
     <string name="group_collapse">Свернуть группу</string>
     <string name="group_expand">Развернуть группу</string>
+    <string name="filter_all">Все</string>
+    <string name="filter_active">Открытые</string>
+    <string name="filter_closed">Закрытые</string>
     <string name="interest_base_daily">На ежедневный остаток</string>
     <string name="interest_base_min_monthly">На минимальный остаток за месяц</string>
     <string name="rate_changes_title">Изменения ставки</string>
