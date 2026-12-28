@@ -10,6 +10,8 @@
     <string name="action_back">Назад</string>
     <string name="action_add_deposit">Добавить счёт</string>
     <string name="action_close">Закрыть</string>
+    <string name="action_show_amounts">Показать суммы</string>
+    <string name="action_hide_amounts">Скрыть суммы</string>
     <string name="menu_more">Ещё</string>
     <string name="status_active">Открыт</string>
     <string name="status_closed">Закрыт</string>

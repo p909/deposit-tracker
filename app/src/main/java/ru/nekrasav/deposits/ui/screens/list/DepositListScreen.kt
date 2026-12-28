@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -108,6 +109,7 @@ fun DepositListScreen(
     viewModel: DepositListViewModel = appViewModel { DepositListViewModel(it.portfolioStore) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val amountsHidden by viewModel.amountsHidden.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val container = LocalAppContainer.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -333,6 +335,20 @@ fun DepositListScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    // Суммы скрыты при запуске приложения: глаз показывает их до конца сессии.
+                    IconButton(onClick = viewModel::toggleAmountsHidden) {
+                        if (amountsHidden) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_visibility),
+                                contentDescription = stringResource(R.string.action_show_amounts),
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_visibility_off),
+                                contentDescription = stringResource(R.string.action_hide_amounts),
+                            )
+                        }
+                    }
                     IconButton(onClick = { showExportDialog = true }) {
                         Icon(Icons.Default.Share, contentDescription = stringResource(R.string.export_action))
                     }
@@ -401,7 +417,9 @@ fun DepositListScreen(
                 }
             }
             if (hasDeposits) {
-                item(key = "summary") { SummaryCard(portfolio = portfolio, onClick = onOpenTax) }
+                item(key = "summary") {
+                    SummaryCard(portfolio = portfolio, amountsHidden = amountsHidden, onClick = onOpenTax)
+                }
                 if (portfolio.activeItems.isNotEmpty()) {
                     item(key = "forecast") {
                         ForecastButton(onClick = onOpenForecast)
@@ -428,6 +446,7 @@ fun DepositListScreen(
                         GroupHeader(
                             title = type.groupTitle(),
                             totalMinor = portfolio.activeAmountOfAccountType(type),
+                            amountsHidden = amountsHidden,
                             collapsed = collapsed,
                             onToggle = {
                                 collapsedGroupTypes = if (collapsed) {
@@ -443,6 +462,7 @@ fun DepositListScreen(
                             AccountCard(
                                 item = item,
                                 today = portfolio.today,
+                                amountsHidden = amountsHidden,
                                 onClick = { onOpenDeposit(item.deposit.id) },
                             )
                         }
@@ -473,10 +493,13 @@ private fun rememberCsvLabels(): CsvLabels {
 }
 
 @Composable
-private fun SummaryCard(portfolio: Portfolio, onClick: () -> Unit) {
+private fun SummaryCard(portfolio: Portfolio, amountsHidden: Boolean, onClick: () -> Unit) {
     // НДФЛ считается только по рублёвым вкладам: валютные проценты в рубль не переводятся.
     val tax = portfolio.taxReport.totalTaxMinor
     val fxItems = portfolio.activeItems.filter { it.deposit.currency != Currency.RUB }
+    // При скрытых суммах вместо значения показывается маска — порядок величины не выдаётся.
+    fun shown(value: String, currency: Currency = Currency.RUB): String =
+        if (amountsHidden) Formatters.maskedMoney(currency) else value
     SectionCard(onClick = onClick) {
         Text(
             text = stringResource(R.string.summary_title, portfolio.activeItems.size),
@@ -487,42 +510,42 @@ private fun SummaryCard(portfolio: Portfolio, onClick: () -> Unit) {
         // Валютные счета пересчитаны в рубли по курсу из настроек.
         InfoRow(
             label = stringResource(R.string.summary_total_rub),
-            value = Formatters.moneyRounded(portfolio.totalRubMinor),
+            value = shown(Formatters.moneyRounded(portfolio.totalRubMinor)),
             valueColor = MaterialTheme.colorScheme.primary,
         )
         InfoRow(
             label = stringResource(R.string.summary_expected_rub),
-            value = Formatters.moneySigned(portfolio.expectedInterestRubMinor),
+            value = shown(Formatters.moneySigned(portfolio.expectedInterestRubMinor)),
             valueColor = MaterialTheme.colorScheme.primary,
         )
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         portfolio.activeCurrencies.forEach { currency ->
             val items = portfolio.activeItemsOf(currency)
             val invested = items.sumOf { it.deposit.amountMinor }
-            InfoRow(stringResource(R.string.summary_invested), Formatters.moneyRounded(invested, currency))
+            InfoRow(stringResource(R.string.summary_invested), shown(Formatters.moneyRounded(invested, currency), currency))
             // Начисления и проценты показываются только в рублёвом блоке: валютные не попадают
             // ни в НДФЛ, ни в «итого», и в рубль приложение их не переводит.
             if (currency != Currency.RUB) return@forEach
             val interest = items.sumOf { it.totalInterestMinor }
             InfoRow(
                 label = stringResource(R.string.summary_accrued),
-                value = Formatters.moneySigned(items.sumOf { it.accruedToDateMinor }, currency),
+                value = shown(Formatters.moneySigned(items.sumOf { it.accruedToDateMinor }, currency), currency),
                 valueColor = MaterialTheme.colorScheme.primary,
             )
             InfoRow(
                 label = stringResource(R.string.summary_expected_interest),
-                value = Formatters.moneySigned(interest, currency),
+                value = shown(Formatters.moneySigned(interest, currency), currency),
                 valueColor = MaterialTheme.colorScheme.primary,
             )
             InfoRow(
                 label = stringResource(R.string.summary_tax),
-                value = Formatters.moneySigned(-tax),
+                value = shown(Formatters.moneySigned(-tax)),
                 valueColor = MaterialTheme.colorScheme.error,
             )
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             InfoRow(
                 label = stringResource(R.string.summary_net),
-                value = Formatters.moneyRounded(invested + interest - tax, currency),
+                value = shown(Formatters.moneyRounded(invested + interest - tax, currency), currency),
                 valueColor = MaterialTheme.colorScheme.primary,
             )
         }
@@ -673,6 +696,7 @@ internal fun sortedForGroupList(items: List<DepositProjection>): List<DepositPro
 private fun GroupHeader(
     title: String,
     totalMinor: Long,
+    amountsHidden: Boolean,
     collapsed: Boolean,
     onToggle: () -> Unit,
 ) {
@@ -693,7 +717,11 @@ private fun GroupHeader(
             modifier = Modifier.weight(1f),
         )
         Text(
-            text = Formatters.moneyRounded(totalMinor, Currency.RUB),
+            text = if (amountsHidden) {
+                Formatters.maskedMoney(Currency.RUB)
+            } else {
+                Formatters.moneyRounded(totalMinor, Currency.RUB)
+            },
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -708,17 +736,26 @@ private fun GroupHeader(
 }
 
 @Composable
-private fun AccountCard(item: DepositProjection, today: LocalDate, onClick: () -> Unit) {
+private fun AccountCard(
+    item: DepositProjection,
+    today: LocalDate,
+    amountsHidden: Boolean,
+    onClick: () -> Unit,
+) {
     when (item.deposit.accountType) {
-        AccountType.DEPOSIT -> DepositCard(item, today, onClick)
-        AccountType.SAVINGS -> SavingsCard(item, today, onClick)
-        AccountType.CHECKING, AccountType.BROKER -> SimpleCard(item, onClick)
+        AccountType.DEPOSIT -> DepositCard(item, today, amountsHidden, onClick)
+        AccountType.SAVINGS -> SavingsCard(item, today, amountsHidden, onClick)
+        AccountType.CHECKING, AccountType.BROKER -> SimpleCard(item, amountsHidden, onClick)
     }
 }
 
+/** Сумма для показа: при скрытых числах — маска вместо значения. */
+private fun shown(value: String, amountsHidden: Boolean, currency: Currency): String =
+    if (amountsHidden) Formatters.maskedMoney(currency) else value
+
 /** Накопительный счёт: баланс, текущая ставка с базой и начисленное. */
 @Composable
-private fun SavingsCard(item: DepositProjection, today: LocalDate, onClick: () -> Unit) {
+private fun SavingsCard(item: DepositProjection, today: LocalDate, amountsHidden: Boolean, onClick: () -> Unit) {
     val deposit = item.deposit
     SectionCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -749,7 +786,10 @@ private fun SavingsCard(item: DepositProjection, today: LocalDate, onClick: () -
             )
         }
         Spacer(Modifier.height(12.dp))
-        InfoRow(stringResource(R.string.card_amount), Formatters.moneyRounded(deposit.amountMinor, deposit.currency))
+        InfoRow(
+            stringResource(R.string.card_amount),
+            shown(Formatters.moneyRounded(deposit.amountMinor, deposit.currency), amountsHidden, deposit.currency),
+        )
         InfoRow(
             label = stringResource(R.string.savings_current_rate),
             value = Formatters.percent(deposit.rateOn(today)) + " · " +
@@ -757,7 +797,7 @@ private fun SavingsCard(item: DepositProjection, today: LocalDate, onClick: () -
         )
         InfoRow(
             label = stringResource(R.string.summary_accrued),
-            value = Formatters.moneySigned(item.accruedToDateMinor, deposit.currency),
+            value = shown(Formatters.moneySigned(item.accruedToDateMinor, deposit.currency), amountsHidden, deposit.currency),
             valueColor = MaterialTheme.colorScheme.primary,
         )
     }
@@ -765,7 +805,7 @@ private fun SavingsCard(item: DepositProjection, today: LocalDate, onClick: () -
 
 /** Текущий или брокерский счёт: только баланс. */
 @Composable
-private fun SimpleCard(item: DepositProjection, onClick: () -> Unit) {
+private fun SimpleCard(item: DepositProjection, amountsHidden: Boolean, onClick: () -> Unit) {
     val deposit = item.deposit
     SectionCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -787,12 +827,15 @@ private fun SimpleCard(item: DepositProjection, onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        InfoRow(stringResource(R.string.card_amount), Formatters.moneyRounded(deposit.amountMinor, deposit.currency))
+        InfoRow(
+            stringResource(R.string.card_amount),
+            shown(Formatters.moneyRounded(deposit.amountMinor, deposit.currency), amountsHidden, deposit.currency),
+        )
     }
 }
 
 @Composable
-private fun DepositCard(item: DepositProjection, today: LocalDate, onClick: () -> Unit) {
+private fun DepositCard(item: DepositProjection, today: LocalDate, amountsHidden: Boolean, onClick: () -> Unit) {
     val deposit = item.deposit
     val daysLeft = ReminderPlanner.daysLeft(deposit, today)
     val statusColor = when {
@@ -825,14 +868,17 @@ private fun DepositCard(item: DepositProjection, today: LocalDate, onClick: () -
             )
         }
         Spacer(Modifier.height(12.dp))
-        InfoRow(stringResource(R.string.card_amount), Formatters.moneyRounded(deposit.amountMinor, deposit.currency))
+        InfoRow(
+            stringResource(R.string.card_amount),
+            shown(Formatters.moneyRounded(deposit.amountMinor, deposit.currency), amountsHidden, deposit.currency),
+        )
         InfoRow(
             label = stringResource(R.string.card_rate),
             value = Formatters.percent(deposit.ratePercent) + " · " + deposit.capitalization.shortLabel(),
         )
         InfoRow(
             label = stringResource(R.string.card_interest),
-            value = Formatters.moneySigned(item.totalInterestMinor, deposit.currency),
+            value = shown(Formatters.moneySigned(item.totalInterestMinor, deposit.currency), amountsHidden, deposit.currency),
             valueColor = MaterialTheme.colorScheme.primary,
         )
         if (!deposit.isClosed) {

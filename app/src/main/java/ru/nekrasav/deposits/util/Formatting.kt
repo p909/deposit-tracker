@@ -52,6 +52,8 @@ object NumberParsing {
 
 /** Форматирование сумм, процентов и дат для русского интерфейса. */
 object Formatters {
+    private const val AMOUNT_MASK = "••• •••"
+
     private val LONG_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", RUSSIAN)
     private val NUMERIC_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy", RUSSIAN)
     // LLLL — месяц в именительном падеже («декабрь»), как принято в заголовках календаря.
@@ -70,6 +72,9 @@ object Formatters {
     /** «1 234 568 ₽» — без копеек. */
     fun moneyRounded(minor: Long, currency: Currency = Currency.RUB): String =
         decimalPattern("#,##0").format(minor / 100.0) + NON_BREAKING_SPACE + currency.symbol
+
+    /** Маска скрытой суммы: «••• ••• ₽». Постоянной длины, чтобы не выдавать порядок величины. */
+    fun maskedMoney(currency: Currency = Currency.RUB): String = AMOUNT_MASK + NON_BREAKING_SPACE + currency.symbol
 
     /**
      * Короткая сумма для подписей диаграммы: «4,25 млн ₽», «1,5 млрд ₽».
