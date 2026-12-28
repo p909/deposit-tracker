@@ -94,6 +94,8 @@ data class DepositDraft(
     fun preview(): DepositPreview? {
         val amount = amountMinor ?: return null
         val rate = ratePercent ?: return null
+        // Срок вводится ниже суммы и ставки: пока он не заполнен, превью просто не показываем.
+        if (accountType == AccountType.DEPOSIT && termValue == null) return null
         val endDate = buildEndDate()
         val deposit = Deposit(
             name = name,
