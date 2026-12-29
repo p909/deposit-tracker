@@ -145,8 +145,9 @@ object JsonImport {
                     throw ImportException("$what: у закрытого счёта нет даты закрытия")
                 }
                 val closed = dateField(value, "closedDate", what)
+                // Закрытие позже плановой даты окончания допустимо: вклад пролонгировался
+                // или деньги лежали сверх срока; проценты считаются до даты закрытия.
                 if (closed < startDate) throw ImportException("$what: дата закрытия раньше даты открытия")
-                if (closed > endDate) throw ImportException("$what: дата закрытия позже даты окончания")
                 closed
             }
             else -> null

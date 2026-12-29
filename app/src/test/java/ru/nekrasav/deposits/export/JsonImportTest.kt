@@ -63,9 +63,24 @@ class JsonImportTest {
     }
 
     @Test
-    fun `дата закрытия не выходит за срок вклада`() {
-        expectError(FULL_DOCUMENT.replace("\"closedDate\": \"2026-03-01\"", "\"closedDate\": \"2026-05-01\""), "позже")
+    fun `дата закрытия не бывает раньше даты открытия`() {
         expectError(FULL_DOCUMENT.replace("\"closedDate\": \"2026-03-01\"", "\"closedDate\": \"2025-01-01\""), "раньше")
+    }
+
+    /**
+     * Закрытие позже плановой даты окончания — обычный сценарий: вклад пролонгировался
+     * или деньги лежали дальше под той же ставкой. Приложение разрешает закрыть вклад
+     * любой датой до сегодня, поэтому и импорт такой файл должен читать.
+     */
+    @Test
+    fun `дата закрытия позже плановой даты окончания читается`() {
+        // endDate в файле — 2026-04-10 (открытие + 90 дней); закрытие на месяц позже.
+        val data = JsonImport.parse(
+            FULL_DOCUMENT.replace("\"closedDate\": \"2026-03-01\"", "\"closedDate\": \"2026-05-20\""),
+        )
+
+        assertEquals(LocalDate.of(2026, 5, 20), data.deposits[1].closedDate)
+        assertEquals(LocalDate.of(2026, 4, 10), data.deposits[1].endDate)
     }
 
     @Test
@@ -132,6 +147,9 @@ class JsonImportTest {
             deposit(7, "Первый", start = LocalDate.of(2026, 11, 15), capitalization = Capitalization.MONTHLY, notes = "Заметка \"с кавычками\"\nи переносом"),
             deposit(8, "Второй", start = LocalDate.of(2026, 5, 1), capitalization = Capitalization.NONE_END),
             deposit(9, "Третий", start = LocalDate.of(2026, 5, 1), capitalization = Capitalization.QUARTERLY),
+            // Закрыт позже плановой даты окончания: деньги лежали на вкладе сверх срока.
+            deposit(10, "Просроченный", start = LocalDate.of(2026, 5, 1), capitalization = Capitalization.NONE_END)
+                .copy(closedDate = LocalDate.of(2026, 9, 10)),
         )
         val portfolio = PortfolioCalculator.build(
             deposits = deposits,
@@ -149,20 +167,27 @@ class JsonImportTest {
 
     // Вспомогательное
 
-    private fun deposit(id: Long, name: String, start: LocalDate, capitalization: Capitalization, notes: String = "") =
-        Deposit(
-            id = id,
-            name = name,
-            bank = "Банк «Надёжный»",
-            amountMinor = 1_000_000_50L,
-            ratePercent = 16.5,
-            startDate = start,
-            termValue = 3,
-            termUnit = TermUnit.MONTHS,
-            capitalization = capitalization,
-            endDate = start.plusMonths(3),
-            notes = notes,
-        )
+    private fun deposit(
+        id: Long,
+        name: String,
+        start: LocalDate,
+        capitalization: Capitalization,
+        notes: String = "",
+        closedDate: LocalDate? = null,
+    ) = Deposit(
+        id = id,
+        name = name,
+        bank = "Банк «Надёжный»",
+        amountMinor = 1_000_000_50L,
+        ratePercent = 16.5,
+        startDate = start,
+        termValue = 3,
+        termUnit = TermUnit.MONTHS,
+        capitalization = capitalization,
+        endDate = start.plusMonths(3),
+        closedDate = closedDate,
+        notes = notes,
+    )
 
     private fun expectError(text: String, expectedPart: String) {
         try {
